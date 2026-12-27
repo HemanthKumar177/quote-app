@@ -1,22 +1,43 @@
-import { useState } from 'react';
-
-const starterQuotes = [
-  { id: 1, text: 'Small steps still move the project forward.', author: 'Team' },
-];
+import { useEffect, useState } from 'react';
 
 export default function App() {
-  const [quotes, setQuotes] = useState(starterQuotes);
+  const [quotes, setQuotes] = useState([]);
   const [text, setText] = useState('');
   const [author, setAuthor] = useState('');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
 
-  function addQuote(event) {
+  // Load the quotes once when the page opens.
+  useEffect(() => {
+    fetch('/api/quotes')
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`the API returned HTTP ${response.status}`);
+        }
+        return response.json();
+      })
+      .then((data) => setQuotes(data))
+      .catch((problem) => setError(`Could not load quotes: ${problem.message}.`))
+      .finally(() => setLoading(false));
+  }, []);
+
+  async function addQuote(event) {
     event.preventDefault();
     if (text.trim() === '' || author.trim() === '') {
       setError('Enter both the quote and the author.');
       return;
     }
-    setQuotes([...quotes, { id: Date.now(), text: text.trim(), author: author.trim() }]);
+    const response = await fetch('/api/quotes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, author }),
+    });
+    if (!response.ok) {
+      setError(`Could not save the quote (HTTP ${response.status}).`);
+      return;
+    }
+    const saved = await response.json();
+    setQuotes((current) => [...current, saved]);
     setText('');
     setAuthor('');
     setError('');
@@ -37,6 +58,7 @@ export default function App() {
         <button type="submit">Add quote</button>
       </form>
       {error && <p role="alert">{error}</p>}
+      {loading && <p>Loading quotes...</p>}
       <ul>
         {quotes.map((quote) => (
           <li key={quote.id}>
