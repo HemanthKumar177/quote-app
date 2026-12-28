@@ -13,3 +13,5 @@ npm run dev
 ```
 
 Then open http://127.0.0.1:5173.
+
+# Jenkins check: a trivial change for the poll trigger
