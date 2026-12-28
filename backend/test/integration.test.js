@@ -1,3 +1,4 @@
+// Integration tests: they call a real PostgreSQL database. Set DATABASE_URL first (npm run test:integration reads .env).
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp } from '../src/app.js';

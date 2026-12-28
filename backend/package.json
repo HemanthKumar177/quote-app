@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --env-file-if-exists=.env --watch src/server.js",
-    "test": "node --env-file-if-exists=.env --test"
+    "test": "node --test test/unit.test.js",
+    "test:integration": "node --env-file-if-exists=.env --test test/integration.test.js"
   },
   "engines": {
     "node": ">=22"
