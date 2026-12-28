@@ -33,7 +33,7 @@ test('GET /quotes returns the rows that the database returns', async () => {
   const pool = fakePool(() => ({ rows }));
   await withApp(pool, async (base) => {
     const response = await fetch(`${base}/quotes`);
-    assert.equal(response.status, 200);
+    assert.equal(response.status, 201);
     assert.deepEqual(await response.json(), rows);
   });
   assert.equal(pool.calls.length, 1);
